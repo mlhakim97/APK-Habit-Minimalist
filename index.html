@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MyMinimalist Habit</title>
+<style>
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Layout: satu lajur sempit untuk telefon. Kepala tarikh, bar 5 segmen, jalur minggu, lima kad tonggak. */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --fg:#12161d; --muted:#667080; --line:#e2e5ea; --soft:#eceef2;
+  --fit:#2a9a68; --fin:#c2851a; --fai:#2f86ad; --fam:#d0527a; --ful:#7a5cd4; --on:#ffffff;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116; --surface:#171b22; --fg:#eef1f5; --muted:#8c96a5; --line:#262c36; --soft:#1f242d;
+  --fit:#4fcf98; --fin:#e8b04a; --fai:#5ab8e0; --fam:#f07fa3; --ful:#a48bf2; --on:#0e1116; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --surface:#171b22; --fg:#eef1f5; --muted:#8c96a5; --line:#262c36; --soft:#1f242d;
+  --fit:#4fcf98; --fin:#e8b04a; --fai:#5ab8e0; --fam:#f07fa3; --ful:#a48bf2; --on:#0e1116; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:8px}
+h1,h2{font-family:var(--display);margin:0;font-weight:600;text-wrap:balance}
+.top{display:flex;flex-direction:column;gap:4px}
+.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.greet{font-family:var(--display);font-size:26px;font-weight:600;line-height:1.15}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.datebar .d{font-size:14px;color:var(--muted);text-align:center;flex:1;min-width:0}
+.nav{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
+.nav[disabled]{opacity:.35;cursor:default}
+.today{font-size:13px;color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sumrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.big{font-family:var(--display);font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.big small{font-size:16px;color:var(--muted);font-weight:500}
+.streak{font-size:13px;color:var(--muted);text-align:right}
+.streak b{color:var(--fg);font-variant-numeric:tabular-nums}
+.segs{display:flex;gap:4px}
+.seg{flex:1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.seg i{display:block;height:100%;background:var(--c);width:0;transition:width .25s}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0 9px;border-radius:12px;border:1px solid transparent;min-width:0}
+.day[aria-pressed="true"]{background:var(--surface);border-color:var(--line)}
+.day[disabled]{opacity:.35;cursor:default}
+.day .w{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.day .n{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:2px;height:5px}
+.pips i{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.pips i.on{background:var(--c)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ct{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.ct h2{font-size:19px;color:var(--c)}
+.ct span{font-size:13px;color:var(--muted)}
+.cnt{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;color:var(--muted)}
+.line{font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px;border-radius:12px;min-height:52px}
+.row+.row{border-top:1px solid var(--line)}
+.box{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;transition:background .15s}
+.box svg{width:16px;height:16px;fill:none;stroke:var(--on);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.row[aria-pressed="true"] .box{background:var(--c)}
+.row[aria-pressed="true"] .box svg{opacity:1}
+.rt{display:flex;flex-direction:column;min-width:0}
+.rt b{font-weight:600;overflow-wrap:anywhere}
+.rt small{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.row[aria-pressed="true"] .rt b{color:var(--muted)}
+.hist{display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
+.hist .lbl{font-size:12px;color:var(--muted);margin-right:auto}
+.hist i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line)}
+.hist i.some{background:color-mix(in srgb,var(--c) 40%,transparent);border-color:transparent}
+.hist i.all{background:var(--c);border-color:transparent}
+.edit{display:flex;gap:8px;align-items:center;padding:6px 0}
+.edit input{flex:1;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.edit .x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);color:var(--muted);font-size:18px}
+.add{margin-top:4px;font-size:14px;color:var(--c);padding:8px 0;text-align:left}
+.foot{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px}
+.status{font-size:12.5px;color:var(--muted)}
+.bk{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.bk textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,monospace;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.bk .hint{font-size:12.5px;color:var(--muted);margin:0;width:100%}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+(function(){
+var PILLARS=[
+ {id:'fitness',name:'Fitness',tag:'Sihat',line:'Jog, Eat & Sleep',css:'--fit',hab:[['Jog','Bergerak / berjoging'],['Eat','Makan dengan sihat'],['Sleep','Tidur yang cukup']]},
+ {id:'finance',name:'Finance',tag:'Wang',line:'Save, Invest & Grow',css:'--fin',hab:[['Save','Simpan sebahagian pendapatan'],['Invest','Labur untuk jangka panjang'],['Grow','Tambah ilmu dan pendapatan']]},
+ {id:'faith',name:'Faith',tag:'Iman',line:'Read, Memorize & Practice',css:'--fai',hab:[['Read','Baca dan fahami'],['Memorize','Hafaz'],['Practice','Amalkan']]},
+ {id:'family',name:'Family',tag:'Sosial',line:'Love, Bond & Serve',css:'--fam',hab:[['Love','Tunjuk kasih sayang'],['Bond','Luangkan masa bersama'],['Serve','Bantu dan berkhidmat']]},
+ {id:'fulfillment',name:'Fulfillment',tag:'Makna',line:'Create, Solve & Give Value',css:'--ful',hab:[['Create','Hasilkan sesuatu'],['Solve','Selesaikan satu masalah'],['Give Value','Beri nilai kepada orang lain']]}
+];
+var DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+var DS=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
+var MONTHS=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+var KEY='myminimalist-habit-v1';
+var app=document.getElementById('app');
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return n<10?'0'+n:''+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+
+function defaults(){
+  var h={};
+  PILLARS.forEach(function(p){h[p.id]=p.hab.map(function(x,i){return {id:p.id+'-'+(i+1),name:x[0],hint:x[1]}})});
+  return {v:1,ts:0,habits:h,logs:{}};
+}
+var state=defaults();
+try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&s.habits&&s.logs)state=s}}catch(e){}
+
+var todayStr=ymd(new Date());
+var sel=todayStr;
+var editing=false;
+var statusText='Semua data disimpan pada telefon ini.';
+var doc=null,saving=false,dirty=false,pending=false,timer=null;
+
+function cache(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function prune(s){
+  var o=clone(s),cut=ymd(addDays(new Date(),-400));
+  Object.keys(o.logs).forEach(function(k){if(k<cut||!o.logs[k].length)delete o.logs[k]});
+  return o;
+}
+function touch(){state.ts=Date.now();cache();pending=true;clearTimeout(timer);timer=setTimeout(flush,500)}
+async function flush(){
+  pending=false;
+  if(!doc)return;
+  if(saving){dirty=true;return}
+  saving=true;
+  try{await doc.set(prune(state));statusText='Disimpan dalam akaun anda.'}
+  catch(e){statusText='Belum dapat simpan ke akaun. Data kekal pada peranti ini.'}
+  saving=false;
+  paintStatus();
+  if(dirty){dirty=false;flush()}
+}
+function paintStatus(){var el=document.getElementById('status');if(el)el.textContent=statusText}
+
+function done(date){return state.logs[date]||[]}
+function pstat(pid,date){
+  var hs=state.habits[pid]||[],d=done(date);
+  var n=hs.filter(function(h){return d.indexOf(h.id)>-1}).length;
+  return {n:n,t:hs.length};
+}
+function balanced(date){
+  return PILLARS.every(function(p){var s=pstat(p.id,date);return s.t===0||s.n>0});
+}
+function streak(){
+  var d=parse(todayStr);
+  if(!balanced(ymd(d)))d=addDays(d,-1);
+  var c=0;
+  while(c<400&&balanced(ymd(d))&&anyDone(ymd(d))){c++;d=addDays(d,-1)}
+  return c;
+}
+function anyDone(date){return PILLARS.some(function(p){return pstat(p.id,date).n>0})}
+
+var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function render(){
+  var d=parse(sel),isToday=sel===todayStr;
+  var hr=new Date().getHours();
+  var greet=hr<11?'Selamat pagi':hr<15?'Selamat tengah hari':hr<19?'Selamat petang':'Selamat malam';
+  var totN=0,totT=0;
+  PILLARS.forEach(function(p){var s=pstat(p.id,sel);totN+=s.n;totT+=s.t});
+
+  var h='';
+  h+='<div class="top"><div class="brand">MyMinimalist Habit</div><h1 class="greet">'+(isToday?greet:'Semak hari lalu')+'</h1></div>';
+
+  h+='<div class="datebar"><button class="nav" data-act="prev" aria-label="Hari sebelum">&#8249;</button>'
+    +'<div class="d">'+DAYS[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()
+    +(isToday?'':'<br><button class="today" data-act="today">Kembali ke hari ini</button>')+'</div>'
+    +'<button class="nav" data-act="next" aria-label="Hari seterusnya"'+(isToday?' disabled':'')+'>&#8250;</button></div>';
+
+  h+='<section class="summary" aria-label="Ringkasan hari"><div class="sumrow"><div class="big">'+totN+'<small> / '+totT+'</small></div>'
+    +'<div class="streak">Streak seimbang<br><b>'+streak()+'</b> hari</div></div><div class="segs">';
+  PILLARS.forEach(function(p){
+    var s=pstat(p.id,sel),pc=s.t?Math.round(s.n/s.t*100):0;
+    h+='<div class="seg" style="--c:var('+p.css+')" title="'+esc(p.name)+'"><i style="width:'+pc+'%"></i></div>';
+  });
+  h+='</div></section>';
+
+  var mon=addDays(parse(todayStr),-((parse(todayStr).getDay()+6)%7));
+  h+='<div class="week" role="group" aria-label="Minggu ini">';
+  for(var i=0;i<7;i++){
+    var wd=addDays(mon,i),ws=ymd(wd),fut=ws>todayStr;
+    h+='<button class="day" data-act="day" data-date="'+ws+'" aria-pressed="'+(ws===sel)+'"'+(fut?' disabled':'')+'><span class="w">'+DS[wd.getDay()]+'</span><span class="n">'+wd.getDate()+'</span><span class="pips">';
+    PILLARS.forEach(function(p){h+='<i style="--c:var('+p.css+')" class="'+(pstat(p.id,ws).n>0?'on':'')+'"></i>'});
+    h+='</span></button>';
+  }
+  h+='</div>';
+
+  PILLARS.forEach(function(p){
+    var hs=state.habits[p.id]||[],dd=done(sel),s=pstat(p.id,sel);
+    h+='<section class="card" style="--c:var('+p.css+')"><div class="ch"><div class="ct"><h2>'+p.name+'</h2><span>'+p.tag+'</span></div><div class="cnt">'+s.n+'/'+s.t+'</div></div>';
+    h+='<p class="line">'+p.line+'</p>';
+    if(editing){
+      hs.forEach(function(x){
+        h+='<div class="edit"><input type="text" value="'+esc(x.name)+'" maxlength="40" data-act="rename" data-p="'+p.id+'" data-id="'+esc(x.id)+'" aria-label="Nama habit"><button class="x" data-act="del" data-p="'+p.id+'" data-id="'+esc(x.id)+'" aria-label="Buang habit">&times;</button></div>';
+      });
+      h+='<button class="add" data-act="add" data-p="'+p.id+'">+ Tambah habit</button>';
+    }else{
+      if(!hs.length)h+='<p class="line">Tiada habit. Tekan Ubah suai untuk menambah.</p>';
+      hs.forEach(function(x){
+        var on=dd.indexOf(x.id)>-1;
+        h+='<button class="row" data-act="tog" data-id="'+esc(x.id)+'" aria-pressed="'+on+'"><span class="box">'+CHECK+'</span><span class="rt"><b>'+esc(x.name)+'</b>'+(x.hint?'<small>'+esc(x.hint)+'</small>':'')+'</span></button>';
+      });
+      h+='<div class="hist"><span class="lbl">7 hari</span>';
+      for(var k=6;k>=0;k--){
+        var ds=ymd(addDays(parse(sel),-k)),st=pstat(p.id,ds);
+        h+='<i class="'+(st.t&&st.n===st.t?'all':st.n>0?'some':'')+'"></i>';
+      }
+      h+='</div>';
+    }
+    h+='</section>';
+  });
+
+  h+='<div class="foot"><button class="btn" data-act="edit">'+(editing?'Selesai':'Ubah suai habit')+'</button>'
+    +'<div class="status" id="status">'+esc(statusText)+'</div>'
+    +panelHtml()+'</div>';
+
+  app.innerHTML=h;
+}
+
+function uid(){return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+
+var panel=null;
+function panelHtml(){
+  var h='<div class="bk"><button class="btn" data-act="showbackup">Sandaran</button><button class="btn" data-act="showrestore">Pulihkan</button>';
+  if(panel==='backup'){
+    h+='<p class="hint">Salin teks ini dan simpan di tempat selamat (contohnya Nota atau WhatsApp kepada diri sendiri).</p>'
+      +'<textarea id="bkbox" readonly>'+esc(JSON.stringify(prune(state)))+'</textarea><button class="btn" data-act="copybackup">Salin teks</button>';
+  }else if(panel==='restore'){
+    h+='<p class="hint">Tampal teks sandaran di sini. Data semasa akan diganti.</p>'
+      +'<textarea id="bkbox"></textarea><button class="btn" data-act="dorestore">Pulihkan sekarang</button>';
+  }
+  return h+'</div>';
+}
+
+app.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
+  var a=b.getAttribute('data-act');
+  if(a==='tog'){
+    var id=b.getAttribute('data-id'),l=state.logs[sel]||(state.logs[sel]=[]),i=l.indexOf(id);
+    if(i>-1)l.splice(i,1);else l.push(id);
+    touch();render();
+  }else if(a==='day'){sel=b.getAttribute('data-date');render()}
+  else if(a==='prev'){sel=ymd(addDays(parse(sel),-1));render()}
+  else if(a==='next'){if(sel<todayStr){sel=ymd(addDays(parse(sel),1));render()}}
+  else if(a==='today'){sel=todayStr;render()}
+  else if(a==='edit'){editing=!editing;render()}
+  else if(a==='showbackup'){panel=panel==='backup'?null:'backup';render()}
+  else if(a==='showrestore'){panel=panel==='restore'?null:'restore';render()}
+  else if(a==='copybackup'){
+    var bx=document.getElementById('bkbox');bx.focus();bx.select();
+    try{if(navigator.clipboard)navigator.clipboard.writeText(bx.value).catch(function(){document.execCommand('copy')});else document.execCommand('copy')}catch(err){}
+    statusText='Teks sandaran disalin.';paintStatus();
+  }
+  else if(a==='dorestore'){
+    try{
+      var o=JSON.parse(document.getElementById('bkbox').value);
+      if(!o||typeof o.habits!=='object'||typeof o.logs!=='object')throw 0;
+      state=o;touch();panel=null;statusText='Sandaran dipulihkan.';render();
+    }catch(err){statusText='Teks sandaran tidak sah.';paintStatus()}
+  }
+  else if(a==='add'){var p=b.getAttribute('data-p');state.habits[p].push({id:uid(),name:'Habit baharu',hint:''});touch();render()}
+  else if(a==='del'){var p2=b.getAttribute('data-p'),id2=b.getAttribute('data-id');
+    state.habits[p2]=state.habits[p2].filter(function(x){return x.id!==id2});touch();render()}
+});
+app.addEventListener('change',function(e){
+  var t=e.target;if(t.getAttribute&&t.getAttribute('data-act')==='rename'){
+    var p=t.getAttribute('data-p'),id=t.getAttribute('data-id'),v=t.value.trim()||'Habit';
+    state.habits[p].forEach(function(x){if(x.id===id){x.name=v;x.hint=x.hint}});touch();
+  }
+});
+
+render();
+
+setInterval(function(){var n=ymd(new Date());if(n!==todayStr){if(sel===todayStr)sel=n;todayStr=n;render()}},60000);
+document.addEventListener('visibilitychange',function(){
+  var n=ymd(new Date());if(!document.hidden&&n!==todayStr){if(sel===todayStr)sel=n;todayStr=n;render()}
+});
+})();
+</script>
+</body>
+</html>
